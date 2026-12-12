@@ -7,72 +7,219 @@
     <link rel="apple-touch-icon" href="icon.png">
     <title>享樂照片搜尋</title>
     <style>
-        body { background: #000; color: #fff; font-family: sans-serif; text-align: center; padding: 20px; }
-        h1 { color: #ff00ff; text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff; margin-bottom: 20px; }
-        
-        /* 列表式告示欄樣式 */
-        .notice { 
-            background: #111; 
-            border: 1px solid #00f3ff; 
-            color: #fff; 
-            padding: 15px; 
-            margin: 0 auto 20px auto; 
-            border-radius: 12px; 
-            width: 90%; 
-            text-align: left;
-            font-size: 1em; 
-            box-shadow: 0 0 10px #00f3ff;
-            line-height: 1.6;
-            display: inline-block;
+        /* 基礎全域：與 A 相同的專業黑金背景 */
+        body {
+            background: radial-gradient(circle at 50% -10%, #211a10 0%, #0b0b0b 48%, #050505 100%);
+            color: #ece5d3;
+            font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0 24px 24px;
+            box-sizing: border-box;
+            letter-spacing: 0.03em;
         }
-        .notice-item { display: block; }
+        .container { width: 100%; max-width: 430px; display: flex; flex-direction: column; }
 
-        input { background: #111; border: 2px solid #00f3ff; color: #fff; padding: 20px; font-size: 1.2em; border-radius: 12px; width: 90%; margin-bottom: 20px; text-align: center; }
-        button { background: #ff00ff; border: none; padding: 15px 40px; border-radius: 12px; color: #fff; font-size: 1.2em; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px #ff00ff; width: 90%; }
-        
+        /* 主標題：與 A 相同字體與金線 */
+        h1 {
+            font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+            margin-top: 72px;
+            margin-bottom: 14px;
+            font-size: 2.1rem;
+            font-weight: 600;
+            text-align: center;
+            color: #ead9ab;
+            letter-spacing: 8px;
+            text-indent: 8px;
+            line-height: 1.3;
+        }
+        .title-icon {
+            width: 0.82em;
+            height: 0.82em;
+            vertical-align: -0.06em;
+            margin-left: 2px;
+        }
+        .brand-subtitle {
+            text-align: center;
+            color: #a68d55;
+            font-size: 0.66rem;
+            font-weight: 500;
+            letter-spacing: 5px;
+            text-indent: 5px;
+            margin-bottom: 48px;
+        }
+        .brand-subtitle::after {
+            content: "";
+            display: block;
+            width: 36px;
+            height: 1px;
+            background: #c9a227;
+            margin: 22px auto 0;
+        }
+
+        /* 如何找照片說明：細線分隔 */
+        .howto {
+            border-top: 1px solid rgba(201, 162, 39, 0.22);
+            border-bottom: 1px solid rgba(201, 162, 39, 0.14);
+            padding: 24px 2px;
+            margin-bottom: 36px;
+        }
+        .howto-title {
+            color: #e6c65c;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 14px;
+        }
+        .howto p {
+            margin: 0;
+            color: #f0e8d5;
+            font-size: 1.05rem;
+            line-height: 1.85;
+            letter-spacing: 1px;
+        }
+        .howto strong { color: #e6c65c; font-weight: 700; }
+        .howto-note {
+            color: #9a865f !important;
+            font-size: 0.88rem !important;
+            margin-top: 8px !important;
+        }
+        .shop-codes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(4, auto);
+            grid-auto-flow: column;
+            column-gap: 36px;
+            margin-top: 20px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(201, 162, 39, 0.14);
+            color: #d9d0ba;
+            font-size: 0.98rem;
+            letter-spacing: 2px;
+        }
+        .shop-codes span {
+            padding: 11px 2px;
+            border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+        }
+        .shop-codes span:nth-child(4), .shop-codes span:last-child { border-bottom: none; }
+        .shop-codes strong { color: #e6c65c; font-weight: 700; margin-right: 14px; }
+
+        /* 搜尋輸入框：明顯一點，讓客人知道填這裡 */
+        .input-label {
+            color: #e6c65c;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+        input {
+            background: #1a1610;
+            border: 2px solid #c9a227;
+            color: #ffffff;
+            padding: 20px 18px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            margin-bottom: 14px;
+            text-align: center;
+            box-sizing: border-box;
+            letter-spacing: 2px;
+            outline: none;
+        }
+        input::placeholder { color: #cbb27a; font-weight: 500; }
+        input:focus { border-color: #e6c65c; background: #211b12; }
+
+        /* 搜尋按鈕：金色實心，與 A 聯繫按鈕相同 */
+        button {
+            background: #c9a227;
+            border: none;
+            padding: 15px 0;
+            border-radius: 8px;
+            color: #111111;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-indent: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:active { transform: scale(0.98); }
+
         /* 提示文字與底部樣式 */
-        .msg { color: #ff00ff; margin-top: 20px; font-size: 1.2em; }
-        .footer { color: #555; margin-top: 40px; font-size: 0.8em; }
-        
-        .result-img { max-width: 95%; border: 3px solid #00f3ff; box-shadow: 0 0 20px #00f3ff; border-radius: 15px; margin-top: 20px; display: block; margin-left: auto; margin-right: auto; }
+        .msg { color: #e6c65c; margin-top: 24px; font-size: 1rem; text-align: center; letter-spacing: 2px; }
+        .footer {
+            font-size: 0.72rem;
+            color: #6f6250;
+            letter-spacing: 4px;
+            margin-top: auto;
+            padding-top: 48px;
+            padding-bottom: 16px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .result-img {
+            max-width: 100%;
+            border: 1px solid rgba(201, 162, 39, 0.35);
+            border-radius: 12px;
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+        }
     </style>
 </head>
 <body>
-    <h1>享樂照片搜尋</h1>
+    <div class="container">
+        <h1>享樂照片搜尋<svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21"></line></svg></h1>
+        <div class="brand-subtitle">PHOTO SEARCH</div>
 
-    <div class="notice">
-        <div class="notice-item">1館 夏威夷 = 1</div>
-        <div class="notice-item">2館 沐湯會 = 2</div>
-        <div class="notice-item">3館 愛寶 = 3</div>
-        <div class="notice-item">4館 = 4</div>
-        <div class="notice-item">5館 潘朵拉 = 5</div>
-        <div class="notice-item">6館 手中情 = 6</div>
-        <div class="notice-item">7館 樂鑽 = 7</div>
+        <div class="howto">
+            <div class="howto-title">如何找照片？</div>
+            <p>1館 臺姬殿 代表 <strong>1</strong></p>
+            <p>所以搜尋框內打 <strong>1+公關名</strong></p>
+            <p class="howto-note">例如找3館愛寶的斑比，就打 <strong>3斑比</strong></p>
+            <div class="shop-codes">
+                <span><strong>1</strong>臺姬殿</span>
+                <span><strong>2</strong>沐湯會</span>
+                <span><strong>3</strong>愛寶</span>
+                <span><strong>4</strong>建置中</span>
+                <span><strong>5</strong>潘朵拉</span>
+                <span><strong>6</strong>手中情</span>
+                <span><strong>7</strong>伯爵</span>
+            </div>
+        </div>
+
+        <div class="input-label">請在這裡輸入 ↓</div>
+        <input type="text" id="q" placeholder="點這裡輸入，例如：3斑比">
+        <button onclick="doSearch()">搜尋</button>
+        <div id="res"></div>
+
+        <div class="footer">SIN 製作</div>
     </div>
-
-    <input type="text" id="q" placeholder="例如：3斑比">
-    <button onclick="doSearch()">搜尋</button>
-    <div id="res"></div>
-
-    <div class="footer">sin製作</div>
 
     <script>
         function doSearch() {
             const q = document.getElementById('q').value;
             const res = document.getElementById('res');
             res.innerHTML = "";
-            
+
             if (q.length < 2) { 
                 res.innerHTML = `<p class="msg">請輸入如：3斑比</p>`; 
                 return; 
             }
-            
+
             const folder = q.substring(0, 1);
             const keyword = q.substring(1);
-            
+
             let filesToTry = [`${keyword}.jpg`];
             for (let i = 1; i <= 20; i++) { filesToTry.push(`${keyword}-客評${i}.jpg`); }
-            
+
             filesToTry.forEach(fileName => {
                 const path = `./${folder}/${fileName}`;
                 const img = document.createElement("img");
