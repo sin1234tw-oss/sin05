@@ -162,6 +162,36 @@
             text-align: center;
         }
 
+
+        /* 個人資料卡：空班、身高體重 */
+        .info-card {
+            border: 1px solid rgba(201, 162, 39, 0.35);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-top: 24px;
+            background: rgba(201, 162, 39, 0.05);
+            text-align: left;
+        }
+        .info-name {
+            font-family: "Noto Serif TC", "Songti TC", serif;
+            color: #ead9ab;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-bottom: 14px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 2px;
+            border-top: 1px solid rgba(201, 162, 39, 0.14);
+            font-size: 1.02rem;
+            letter-spacing: 1px;
+        }
+        .info-label { color: #a68d55; }
+        .info-value { color: #f0e8d5; font-weight: 600; }
+        .info-value strong { color: #e6c65c; }
+
         .result-img {
             max-width: 100%;
             border: 1px solid rgba(201, 162, 39, 0.35);
@@ -204,26 +234,79 @@
     </div>
 
     <script>
+        const SPREADSHEET_ID = '1i0yb8gEWBHBJaY6KGtc_NasIC6oe5XUBx9wwoO3_MiM';
+        const SHOP_TABS = { '1':'1館-夏威夷', '2':'2館-沐湯會', '3':'3館-愛寶', '4':'4館-建置中', '5':'5館-潘朵拉', '6':'6館-手中情', '7':'7館-樂鑽' };
+        let pendingSearch = null;
+
+        function showInfoCard(keyword, freeTime, height, weight, cup) {
+            const res = document.getElementById('res');
+            const card = document.createElement('div');
+            card.className = 'info-card';
+            let rows = '';
+            if (freeTime) rows += `<div class="info-row"><span class="info-label">今日空班</span><span class="info-value"><strong>${freeTime}</strong></span></div>`;
+            if (height) rows += `<div class="info-row"><span class="info-label">身高</span><span class="info-value">${height} cm</span></div>`;
+            if (weight) rows += `<div class="info-row"><span class="info-label">體重</span><span class="info-value">${weight} kg</span></div>`;
+            if (cup) rows += `<div class="info-row"><span class="info-label">罩杯</span><span class="info-value">${cup}</span></div>`;
+            if (!rows) return;
+            card.innerHTML = `<div class="info-name">${keyword}</div>` + rows;
+            res.prepend(card);
+        }
+
+        function googleInfoCallback(data) {
+            if (!pendingSearch) return;
+            const { keyword } = pendingSearch;
+            try {
+                const rows = (data && data.table && data.table.rows) || [];
+                let text = '';
+                for (const row of rows) {
+                    if (row.c && row.c[0] && row.c[0].v !== null) text += String(row.c[0].v) + '\n';
+                }
+                const idx = text.indexOf(keyword);
+                if (idx < 0) return;
+                const slice = text.substring(idx + keyword.length, idx + keyword.length + 220);
+                const timeMatch = slice.match(/\d{1,2}(?:\s*[-.]\s*\d{1,2})+/);
+                const bodyMatch = slice.match(/\((\d{3})\.(\d{2,3})\.([A-Za-z])\)/);
+                const freeTime = timeMatch ? timeMatch[0].split('.').map(t => t.trim() + '點').join('、') : '';
+                showInfoCard(keyword, freeTime,
+                    bodyMatch ? bodyMatch[1] : '',
+                    bodyMatch ? bodyMatch[2] : '',
+                    bodyMatch ? bodyMatch[3].toUpperCase() : '');
+            } catch (e) {}
+        }
+
+        function fetchInfo(folder, keyword) {
+            const tab = SHOP_TABS[folder];
+            if (!tab) return;
+            pendingSearch = { folder, keyword };
+            const old = document.getElementById('jsonp-info-script');
+            if (old) old.remove();
+            const script = document.createElement('script');
+            script.id = 'jsonp-info-script';
+            script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:googleInfoCallback&sheet=${encodeURIComponent(tab)}&cachebust=` + new Date().getTime();
+            document.body.appendChild(script);
+        }
+
         function doSearch() {
             const q = document.getElementById('q').value;
             const res = document.getElementById('res');
             res.innerHTML = "";
-
+            
             if (q.length < 2) { 
                 res.innerHTML = `<p class="msg">請輸入如：3斑比</p>`; 
                 return; 
             }
-
+            
             const folder = q.substring(0, 1);
             const keyword = q.substring(1);
-
+            fetchInfo(folder, keyword);
+            
             let filesToTry = [`${keyword}.jpg`];
             for (let i = 1; i <= 20; i++) { filesToTry.push(`${keyword}-客評${i}.jpg`); }
-
+            
             filesToTry.forEach(fileName => {
                 const path = `./${folder}/${fileName}`;
                 const img = document.createElement("img");
-                img.src = path;
+                img.src = encodeURI(path);
                 img.className = "result-img";
                 img.style.display = "none";
                 img.onload = function() { img.style.display = "block"; };
