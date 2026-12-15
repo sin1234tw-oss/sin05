@@ -222,6 +222,7 @@
                 <span><strong>5</strong>潘朵拉</span>
                 <span><strong>6</strong>手中情</span>
                 <span><strong>7</strong>伯爵</span>
+                <span><strong>8</strong>大巨蛋</span>
             </div>
         </div>
 
@@ -235,7 +236,7 @@
 
     <script>
         const SPREADSHEET_ID = '1i0yb8gEWBHBJaY6KGtc_NasIC6oe5XUBx9wwoO3_MiM';
-        const SHOP_TABS = { '1':'1館-夏威夷', '2':'2館-沐湯會', '3':'3館-愛寶', '4':'4館-建置中', '5':'5館-潘朵拉', '6':'6館-手中情', '7':'7館-樂鑽' };
+        const SHOP_TABS = { '1':'1館-臺姬殿', '2':'2館-沐湯會', '3':'3館-愛寶', '4':'4館-建置中', '5':'5館-潘朵拉', '6':'6館-手中情', '7':'7館-伯爵', '8':'8館-大巨蛋' };
         let pendingSearch = null;
 
         function showInfoCard(keyword, freeTime, height, weight, cup) {
@@ -264,9 +265,14 @@
                 const idx = text.indexOf(keyword);
                 if (idx < 0) return;
                 const slice = text.substring(idx + keyword.length, idx + keyword.length + 220);
-                const timeMatch = slice.match(/\d{1,2}(?:\s*[-.]\s*\d{1,2})+/);
-                const bodyMatch = slice.match(/\((\d{3})\.(\d{2,3})\.([A-Za-z])\)/);
-                const freeTime = timeMatch ? timeMatch[0].split('.').map(t => t.trim() + '點').join('、') : '';
+                const bodyMatch = slice.match(/(\d{3})\s*[\/.]\s*(\d{2,3})\s*[\/.]\s*([A-Za-z])/);
+                const timeSlice = slice.replace(/\d{3}\s*[\/.]\s*\d{2,3}\s*[\/.]\s*[A-Za-z]/g, '');
+                const timeMatch = timeSlice.match(/🈵/) || timeSlice.match(/人到[再在]約/) || timeSlice.match(/🈳\s*([\d\s.]+)/) || timeSlice.match(/\d{1,2}(?:\s*[-.]\s*\d{1,2})+/) || timeSlice.match(/^\s*(\d{3,4}|\d{1,2})(?=[\s\n（(]|$)/);
+                let freeTime = '';
+                if (timeMatch) {
+                    const tv = (timeMatch[1] || timeMatch[0]).trim();
+                    freeTime = /🈵/.test(tv) ? '滿' : tv.replace(/(\d{1,2})-(\d)/g, '$1$20').split(/[\s.]+/).filter(Boolean).map(t => t.trim() + '點').join('、');
+                }
                 showInfoCard(keyword, freeTime,
                     bodyMatch ? bodyMatch[1] : '',
                     bodyMatch ? bodyMatch[2] : '',
