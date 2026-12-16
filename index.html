@@ -27,7 +27,7 @@
         h1 {
             font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
             margin-top: 72px;
-            margin-bottom: 14px;
+            margin-bottom: 6px;
             font-size: 2.1rem;
             font-weight: 600;
             text-align: center;
@@ -72,7 +72,7 @@
             font-size: 1rem;
             font-weight: 700;
             letter-spacing: 4px;
-            margin-bottom: 14px;
+            margin-bottom: 6px;
         }
         .howto p {
             margin: 0;
@@ -124,7 +124,7 @@
             font-weight: 600;
             border-radius: 10px;
             width: 100%;
-            margin-bottom: 14px;
+            margin-bottom: 6px;
             text-align: center;
             box-sizing: border-box;
             letter-spacing: 2px;
@@ -167,25 +167,25 @@
         .info-card {
             border: 1px solid rgba(201, 162, 39, 0.35);
             border-radius: 12px;
-            padding: 20px 22px;
-            margin-top: 24px;
+            padding: 12px 14px;
+            margin-top: 16px;
             background: rgba(201, 162, 39, 0.05);
             text-align: left;
         }
         .info-name {
             font-family: "Noto Serif TC", "Songti TC", serif;
             color: #ead9ab;
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             font-weight: 600;
             letter-spacing: 4px;
-            margin-bottom: 14px;
+            margin-bottom: 6px;
         }
         .info-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 2px;
+            padding: 6px 2px;
             border-top: 1px solid rgba(201, 162, 39, 0.14);
-            font-size: 1.02rem;
+            font-size: 0.88rem;
             letter-spacing: 1px;
         }
         .info-label { color: #a68d55; }
@@ -239,17 +239,25 @@
         const SHOP_TABS = { '1':'1館-臺姬殿', '2':'2館-沐湯會', '3':'3館-愛寶', '4':'4館-建置中', '5':'5館-潘朵拉', '6':'6館-手中情', '7':'7館-伯爵', '8':'8館-大巨蛋' };
         let pendingSearch = null;
 
-        function showInfoCard(keyword, freeTime, height, weight, cup) {
+        let currentPrice = '';
+        function showInfoCard(keyword, freeTime, height, weight, cup, price) {
+            currentPrice = price || '';
             const res = document.getElementById('res');
             const card = document.createElement('div');
             card.className = 'info-card';
             let rows = '';
-            if (freeTime) rows += `<div class="info-row"><span class="info-label">今日空班</span><span class="info-value"><strong>${freeTime}</strong></span></div>`;
+            if (freeTime) {
+                const chips = freeTime === '滿'
+                    ? '<span style="display:inline-block;margin:2px 3px 2px 0;padding:0 6px;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.35);border-radius:4px;color:#e6c65c;font-size:.78rem">滿</span>'
+                    : freeTime.split('、').map(t => '<span style="display:inline-block;margin:2px 3px 2px 0;padding:0 6px;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.35);border-radius:4px;color:#e6c65c;font-size:.78rem">' + t.replace('點','') + '</span>').join('');
+                rows += `<div class="info-row"><span class="info-label">今日空班</span><span class="info-value">${chips}</span></div>`;
+            }
             if (height) rows += `<div class="info-row"><span class="info-label">身高</span><span class="info-value">${height} cm</span></div>`;
             if (weight) rows += `<div class="info-row"><span class="info-label">體重</span><span class="info-value">${weight} kg</span></div>`;
             if (cup) rows += `<div class="info-row"><span class="info-label">罩杯</span><span class="info-value">${cup}</span></div>`;
-            if (!rows) return;
-            card.innerHTML = `<div class="info-name">${keyword}</div>` + rows;
+            if (!rows && !price) return;
+            card.innerHTML = `<div class="info-name"></div>` + (price ? `<div style="color:#a99f83;font-size:.82rem;margin:-2px 0 6px">（${price}單）</div>` : '') + rows;
+            card.querySelector('.info-name').textContent = keyword;
             (document.getElementById('infoSlot')||res).appendChild(card);
         }
 
@@ -264,6 +272,9 @@
                 }
                 const idx = text.indexOf(keyword);
                 if (idx < 0) return;
+                const before = text.substring(Math.max(0, idx - 30), idx);
+                const priceMatch = before.match(/[(（【](\d{2})[)）】]\s*$/) || text.substring(idx, idx + keyword.length + 12).match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*(\d{2})單'));
+                const price = priceMatch ? priceMatch[1] : '';
                 const slice = text.substring(idx + keyword.length, idx + keyword.length + 220);
                 const bodyMatch = slice.match(/(\d{3})\s*[\/.]\s*(\d{2,3})\s*[\/.]\s*([A-Za-z])/);
                 const timeSlice = slice.replace(/\d{3}\s*[\/.]\s*\d{2,3}\s*[\/.]\s*[A-Za-z]/g, '');
@@ -276,7 +287,7 @@
                 showInfoCard(keyword, freeTime,
                     bodyMatch ? bodyMatch[1] : '',
                     bodyMatch ? bodyMatch[2] : '',
-                    bodyMatch ? bodyMatch[3].toUpperCase() : '');
+                    bodyMatch ? bodyMatch[3].toUpperCase() : '', price);
             } catch (e) {}
         }
 
@@ -315,13 +326,13 @@
             mainImg.onload = function() { mainImg.style.display = 'block'; };
             mainImg.onerror = function() { mainImg.remove(); };
             mainImg.onclick = function() {
-                openReviewLightbox({folder:folder,name:keyword,mainSrc:(mainImg.naturalWidth?mainImg.src:''),baseUrl:baseUrl});
+                openReviewLightbox({folder:folder,name:keyword,price:currentPrice,mainSrc:(mainImg.naturalWidth?mainImg.src:''),baseUrl:baseUrl});
             };
             document.getElementById('mainSlot').appendChild(mainImg);
             const writeBtn = document.createElement('button');
             writeBtn.textContent = '留客評';
             writeBtn.style.marginTop = '18px';
-            writeBtn.onclick = function() { openReviewForm({folder:folder,name:keyword,baseUrl:baseUrl}); };
+            writeBtn.onclick = function() { openReviewForm({folder:folder,name:keyword,price:currentPrice,baseUrl:baseUrl}); };
             document.getElementById('mainSlot').appendChild(writeBtn);
             probeReviews(baseUrl, keyword, function(reviews) {
                 const slot = document.getElementById('reviewSlot');
@@ -338,7 +349,7 @@
                     t.src = r.src; t.alt = keyword + ' 客評' + r.n; t.loading = 'lazy';
                     t.style.cssText = 'width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid rgba(201,162,39,.35);cursor:pointer;background:#111';
                     t.onclick = function() {
-                        openReviewLightbox({folder:folder,name:keyword,mainSrc:(mainImg.naturalWidth?mainImg.src:''),baseUrl:baseUrl,startSrc:r.src,startLabel:'客評 '+r.n});
+                        openReviewLightbox({folder:folder,name:keyword,price:currentPrice,mainSrc:(mainImg.naturalWidth?mainImg.src:''),baseUrl:baseUrl,startSrc:r.src,startLabel:'客評 '+r.n});
                     };
                     grid.appendChild(t);
                 }
@@ -387,7 +398,7 @@ function openReviewLightbox(ctx){
     +'<button id="rlClose2" style="width:100%;padding:12px;margin-top:10px;background:transparent;border:1px solid rgba(201,162,39,.5);border-radius:8px;color:#e6c65c;font-size:.95rem;cursor:pointer">✕ 關閉</button>'
     +'</div></div>');
   document.body.appendChild(ov);
-  ov.querySelector('#rlTitle').textContent=ctx.name;
+  ov.querySelector('#rlTitle').textContent=ctx.name+(ctx.price?'（'+ctx.price+'單）':'');
   const big=ov.querySelector('#rlBig'),cap=ov.querySelector('#rlCap'),thumbs=ov.querySelector('#rlThumbs');
   function setBig(src,label){big.src=src;cap.textContent=label?ctx.name+' · '+label:ctx.name;
     thumbs.querySelectorAll('img').forEach(function(t){t.style.borderColor=t.src===src?'#e6c65c':'rgba(201,162,39,.3)';});}
