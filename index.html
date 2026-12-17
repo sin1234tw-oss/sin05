@@ -208,6 +208,8 @@
     <div class="container">
         <h1>享樂照片搜尋<svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21"></line></svg></h1>
         <div class="brand-subtitle">PHOTO SEARCH</div>
+        <div style="text-align:center;margin:10px 0 4px"><a href="https://sin1234tw-oss.github.io/sin01/" style="display:inline-block;padding:7px 22px;background:linear-gradient(160deg,rgba(201,162,39,.22),rgba(201,162,39,.08));border:1px solid rgba(230,198,92,.5);border-radius:999px;color:#ead9ab;font-size:.78rem;letter-spacing:2px;text-decoration:none;">回主選單</a></div>
+        
 
         <div class="howto">
             <div class="howto-title">如何找照片？</div>
@@ -231,6 +233,24 @@
         <button onclick="doSearch()">搜尋</button>
         <div id="res"></div>
 
+            <div style="text-align:center;margin-top:14px;">
+        <div style="color:#cbbd97;font-size:.62rem;letter-spacing:1.5px;line-height:1.7;margin-bottom:5px;">未滿 18 歲，禁止消費<br>本站不提供、不媒介任何違法行為</div>
+        <button onclick="document.getElementById('disclaimerBox').style.display='flex'" style="background:transparent;border:1px solid rgba(111,98,80,.5);border-radius:999px;color:#6f6250;font-size:.58rem;letter-spacing:1.5px;padding:3px 10px;cursor:pointer;">免責聲明</button>
+    </div>
+    <div id="disclaimerBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:3200;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" onclick="if(event.target===this)this.style.display='none'">
+        <div style="max-width:480px;width:100%;border:1px solid rgba(201,162,39,.5);border-radius:14px;background:linear-gradient(170deg,#12100a,#050505);padding:26px 24px;color:#ddd3b8;box-shadow:inset 0 0 0 4px #050505,inset 0 0 0 5px rgba(201,162,39,.22);">
+            <div style="color:#a99f83;font-size:.58rem;letter-spacing:4px;text-align:center;">DISCLAIMER</div>
+            <div style="color:#e6c65c;font-size:1rem;font-weight:700;letter-spacing:5px;text-align:center;margin:7px 0 2px;">免責聲明</div>
+            <div style="height:1px;background:linear-gradient(90deg,transparent,#c9a227,transparent);margin:16px 0;"></div>
+            <div style="text-align:center;color:#e6c65c;font-size:.82rem;font-weight:700;letter-spacing:2px;line-height:1.9;margin-bottom:12px;">未滿 18 歲，禁止消費<br><span style="color:#ddd3b8;font-weight:500;font-size:.78rem;">本站不提供、不媒介任何違法行為</span></div>
+            <div style="font-size:.8rem;line-height:1.9;">
+                <p style="margin:0;">本站內容僅供參考，瀏覽與使用本站所生之風險，由使用者自行承擔。班表、價格與照片可能隨時變動或有誤，恕不另行通知，實際情況以幹部確認為準。因本站內容所生之任何損失，本站不負賠償責任。</p>
+            </div>
+            <div style="height:1px;background:linear-gradient(90deg,transparent,#c9a227,transparent);margin:18px 0 0;"></div>
+            <button onclick="document.getElementById('disclaimerBox').style.display='none'" style="width:100%;padding:12px;margin-top:18px;background:transparent;border:1px solid rgba(201,162,39,.45);border-radius:8px;color:#c9a227;font-size:.85rem;font-weight:600;letter-spacing:3px;cursor:pointer;">我知道了</button>
+        </div>
+    </div>
+    <div class="brand-footer"><img src="icon-512.png" alt="" style="width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:8px;opacity:.85;">SIN 製作</div>
         <div class="footer">SIN 製作</div>
     </div>
 
@@ -239,8 +259,8 @@
         const SHOP_TABS = { '1':'1館-臺姬殿', '2':'2館-沐湯會', '3':'3館-愛寶', '4':'4館-建置中', '5':'5館-潘朵拉', '6':'6館-手中情', '7':'7館-伯爵', '8':'8館-大巨蛋' };
         let pendingSearch = null;
 function parsePersons(text){
-  const clean = String(text||'').replace(/\(new\)/gi,'(新人)').replace(/\([a-zA-Z][a-zA-Z ]*\)/g,'');
-  const re = /【(\d{2})】\s*([^\s【（(]{1,12})|【([^】]{1,12})】|\((\d{2})\)\s*([^\s（(]{1,12})|(?:\(new\)|\(新人\))\s*([^\s（(【]{1,12})|^\s*([^\s（(【]{1,12})\s+(\d{2})單/gm;
+  const clean = String(text||'').replace(/\(new\)/gi,'(新人)').replace(/🆕/g,'(新人)').replace(/[💎👑🪩🐳]/g,'').replace(/\([a-zA-Z][a-zA-Z ]*\)/g,'');
+  const re = /【(\d{2})】\s*([^\s【（(]{1,12})|【([^】]{1,12})】|[（(](\d{2})[）)]\s*([^\s（(]{1,12})|(?:\(new\)|\(新人\))\s*([^\s（(【]{1,12})|^\s*([^\s（(【]{1,12})\s+(\d{2})單/gm;
   const hits=[]; let m;
   while((m=re.exec(clean))!==null){ hits.push({raw:(m[2]||m[3]||m[5]||m[6]||m[7]||'').trim(), name:(m[2]||m[3]||m[5]||m[6]||m[7]||'').trim().replace(/[（(]原[^）)]*[）)]?$/,'').replace(/\d{3}[./]\d{2}.*$/,'').replace(/\d{3}[./].*$/,''), price:(m[1]||m[4]||m[8]||''), index:m.index, end:re.lastIndex}); }
   const persons=[]; const seen={};
