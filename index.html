@@ -336,7 +336,7 @@ function parsePersons(text){
 
 
         let currentPrice = '';
-        function showInfoCard(keyword, freeTime, height, weight, cup, price) {
+        function showInfoCard(keyword, freeTime, height, weight, cup, price, weekly) {
             currentPrice = price || '';
             const res = document.getElementById('res');
             const card = document.createElement('div');
@@ -351,7 +351,7 @@ function parsePersons(text){
             if (height) rows += `<div class="info-row"><span class="info-label">身高</span><span class="info-value">${height} cm</span></div>`;
             if (weight) rows += `<div class="info-row"><span class="info-label">體重</span><span class="info-value">${weight} kg</span></div>`;
             if (cup) rows += `<div class="info-row"><span class="info-label">罩杯</span><span class="info-value">${cup}</span></div>`;
-            if (!rows && !price) return;
+            if (weekly) rows += weeklyDetailHtml(weekly); if (!rows && !price) return;
             card.innerHTML = `<div class="info-name"></div>` + (price ? `<div style="color:#a99f83;font-size:.82rem;margin:-2px 0 6px">（${price}單）</div>` : '') + rows;
             card.querySelector('.info-name').textContent = keyword;
             (document.getElementById('infoSlot')||res).appendChild(card);
@@ -366,9 +366,9 @@ function parsePersons(text){
                 // A2 是班表；只解析班表格，避免備註/地址裡的名字先被抓到
                 let text = cellText(rows[1]);
                 if (!text || !parsePersons(text).length) {
-                    text = rows.map(cellText).filter(Boolean).join('\n');
+                    text = rows.slice(0,4).map(cellText).filter(Boolean).join('\n');
                 }
-                const persons = parsePersons(text);
+                window.__weeklyMap=parseWeeklyText(cellText(rows[4]));const persons = parsePersons(text);
                 const person = persons.find(p => p.name === keyword) || persons.find(p => p.name.toLowerCase() === keyword.toLowerCase());
                 if (!person) return;
                 let freeTime = '';
@@ -376,7 +376,7 @@ function parsePersons(text){
                     freeTime = person.time === '滿' ? '滿' : person.time.split('.').filter(Boolean).map(t => t.trim() + '點').join('、');
                 }
                 const st = (person.stats || '').split(' / ');
-                showInfoCard(keyword, freeTime, st[0] || '', st[1] || '', st[2] || '', person.price || '');
+                showInfoCard(keyword, freeTime, st[0] || '', st[1] || '', st[2] || '', person.price || '', weeklyInfo(person.name));
             } catch (e) {}
         }
 
@@ -388,7 +388,7 @@ function parsePersons(text){
             if (old) old.remove();
             const script = document.createElement('script');
             script.id = 'jsonp-info-script';
-            script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:googleInfoCallback&headers=0&range=A1:A4&sheet=${encodeURIComponent(tab)}&cachebust=` + new Date().getTime();
+            script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:googleInfoCallback&headers=0&range=A1:A5&sheet=${encodeURIComponent(tab)}&cachebust=` + new Date().getTime();
             document.body.appendChild(script);
         }
 
@@ -676,5 +676,14 @@ function openReviewForm(ctx){
  document.getElementById('bGateBtn').addEventListener('click',submit);
  input.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
  (async function(){var saved=gateSaved();if(!saved)return;msg.textContent='核對中…';try{if(await check(norm(saved))){unlock(norm(saved));}else{msg.textContent='';}}catch(e){msg.textContent='核對失敗，請再試一次';}})();
-})();</script></body>
+})();</script>
+<script>
+/* 本週報班 A5：一行一人「名字 時段12-17 一 二12-17 六」休檔/PT/人到再約照表上寫 */
+window.__weeklyMap={};
+function parseWeeklyText(text){var map={};String(text||'').split(/\n/).forEach(function(line){line=line.trim();if(!line)return;var i=line.indexOf(' ');if(i<0){map[line]='';return;}map[line.slice(0,i).trim()]=line.slice(i+1).trim();});return map;}
+function weeklyInfo(name){var raw=(window.__weeklyMap||{})[name];if(raw===undefined)return null;var r={days:{},times:{},tag:'',shift:''};String(raw).split(/\s+/).forEach(function(t){if(!t)return;if(t==='休檔'||t==='休'||t==='PT'||t==='人到再約'||t==='人到在約'){r.tag=(t==='休'?'休檔':(t==='人到在約'?'人到再約':t));return;}if(t.indexOf('時段')===0){r.shift=t.slice(2);return;}var m=t.match(/^([一二三四五六日])(.*)$/);if(m){r.days[m[1]]=1;if(m[2])r.times[m[1]]=m[2];}});return r;}
+function weekRowHtml(w){var D=['一','二','三','四','五','六','日'],ti=(new Date().getDay()+6)%7,h='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(201,162,39,.15)">';D.forEach(function(d,i){h+='<span style="font-size:.68rem;padding:1px 2px;color:'+(w.days[d]?'#e6c65c':'#5c5546')+';font-weight:'+(w.days[d]?'700':'400')+(i===ti?';border-bottom:2px solid #e6c65c':'')+'">'+d+'</span>';});if(w.tag)h+='<span style="font-size:.65rem;color:#a99f83;border:1px solid rgba(201,162,39,.3);border-radius:999px;padding:0 6px">'+w.tag+'</span>';return h+'</div>';}
+function weeklyDetailHtml(w){if(!w)return '';var D=['一','二','三','四','五','六','日'];var a=D.filter(function(d){return w.times[d];}).map(function(d){return d+w.times[d];});var shift=w.shift||w.tag||'';return '<div style="border-top:1px solid rgba(201,162,39,.2);margin:10px 0 6px"></div>'+(shift?'<div style="font-size:.85rem">時段：'+shift+'</div>':'')+weekRowHtml(w)+(a.length?'<div style="font-size:.75rem;color:#a99f83;margin-top:3px">'+a.join('　')+'</div>':'');}
+</script>
+</body>
 </html>
