@@ -216,9 +216,20 @@ textarea,select{font-size:16px!important}
 #popBtns{display:flex;gap:8px;margin-top:14px}
 #popBtns button{flex:1;margin:0;padding:11px;font-size:15px;border:none;border-radius:999px;background:linear-gradient(100deg,#9a7b3f,#e9d8a6 45%,#c9a45c 70%,#8a6d35);color:#1c1505;font-weight:700;letter-spacing:2px;width:auto}
 #popCancel{background:transparent!important;color:#d8c08a!important;border:1px solid #4a3f28!important}
+body.blocked{overflow:hidden}body.blocked .container{visibility:hidden}
+#bGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#211a10 0%,#0b0b0b 48%,#050505 100%);display:flex;align-items:flex-start;justify-content:center;padding:20px 22px;box-sizing:border-box;font-family:"PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif}
+#bGate .box{width:100%;max-width:320px;margin-top:18dvh;text-align:center}
+#bGate .en{color:#a68d55;font-size:.62rem;letter-spacing:5px;text-indent:5px;margin-bottom:14px}
+#bGate h2{margin:0 0 8px;font-size:1.35rem;letter-spacing:8px;text-indent:8px;color:#e9d8a6;font-weight:700}
+#bGate .sub{color:#a99f83;font-size:.78rem;letter-spacing:2px;margin-bottom:28px}
+#bGate input{box-sizing:border-box;width:100%;padding:13px 14px;background:#17171b;color:#ece5d3;border:1px solid rgba(201,162,39,.6);border-radius:10px;font-size:16px;text-align:center;letter-spacing:2px;outline:none}
+#bGate button.go{width:100%;margin-top:12px;padding:13px;background:linear-gradient(160deg,rgba(201,162,39,.28),rgba(201,162,39,.10));border:1px solid rgba(230,198,92,.6);border-radius:999px;color:#ead9ab;font-size:.95rem;letter-spacing:6px;text-indent:6px;cursor:pointer}
+#bGate #bGateMsg{min-height:20px;margin-top:14px;color:#c9a45c;font-size:.82rem;letter-spacing:2px}
+#bGate .hint{margin-top:18px;color:#a99f83;font-size:.78rem;line-height:1.9;letter-spacing:2px}
+#bGateBack{position:absolute;top:14px;left:14px;padding:5px 12px;background:linear-gradient(160deg,rgba(201,162,39,.22),rgba(201,162,39,.08));border:1px solid rgba(230,198,92,.5);border-radius:999px;color:#ead9ab;font-size:.68rem;letter-spacing:1px;text-decoration:none}
 </style>
 </head>
-<body>
+<body class="blocked"><div id="bGate"><a id="bGateBack" href="https://sin1234tw-oss.github.io/sin01/">‹ 回主選單</a><div class="box"><div class="en">PHOTO SEARCH</div><h2>回客限定</h2><div class="sub">照片搜尋</div><input id="bGateInput" type="text" autocomplete="off" data-nopop="1" placeholder="請輸入回客編號"><button class="go" id="bGateBtn" type="button">進入</button><div id="bGateMsg"></div><div class="hint">有消費過才可以使用<br>回客請跟幹部拿編號<br>重新整理後需再輸入一次</div></div></div>
     <div class="container">
         <div style="text-align:center;margin-top:28px"><img src="https://sin1234tw-oss.github.io/sin01/icon-512.png" alt="XL LOGO" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:1px solid rgba(230,198,92,.7);box-shadow:0 0 26px rgba(230,198,92,.45),0 0 54px rgba(230,198,92,.22);"></div>
         <h1>享樂照片搜尋<svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21"></line></svg></h1>
@@ -653,5 +664,17 @@ function openReviewForm(ctx){
  },true);
 })();
 </script>
-</body>
+<script>(function(){
+ var GATE_URL='https://script.google.com/macros/s/AKfycbwz-spaRpMv6mKIdwHcMB2Th8FjeDyge1e32ByygSH1ZHXdlMZzYdddA5axtjWi_t-A/exec';
+ function gateSaved(){try{localStorage.removeItem('sinGateCode');localStorage.removeItem('a2GateCode');}catch(e){}try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='reload'&&!window.__gateReloadCleared){window.__gateReloadCleared=1;sessionStorage.removeItem('sinGateCode');}return sessionStorage.getItem('sinGateCode')||'';}catch(e){return '';}}
+ function gateSave(c){try{sessionStorage.setItem('sinGateCode',c);}catch(e){}}
+ var gate=document.getElementById('bGate'),input=document.getElementById('bGateInput'),msg=document.getElementById('bGateMsg');
+ function norm(v){v=String(v||'').trim();return /^[0-9]+$/.test(v)?v.padStart(4,'0'):v;}
+ function unlock(code){gateSave(code);document.body.classList.remove('blocked');if(gate&&gate.parentNode)gate.parentNode.removeChild(gate);}
+ async function check(code){var res=await fetch(GATE_URL+'?mode=photo&check='+encodeURIComponent(code));var data=await res.json();return !!data.ok;}
+ async function submit(){var code=norm(input.value);if(!code)return;msg.textContent='核對中…';try{if(await check(code)){unlock(code);}else{msg.textContent='輸入錯誤';}}catch(e){msg.textContent='核對失敗，請再試一次';}}
+ document.getElementById('bGateBtn').addEventListener('click',submit);
+ input.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
+ (async function(){var saved=gateSaved();if(!saved)return;msg.textContent='核對中…';try{if(await check(norm(saved))){unlock(norm(saved));}else{msg.textContent='';}}catch(e){msg.textContent='核對失敗，請再試一次';}})();
+})();</script></body>
 </html>
