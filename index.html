@@ -370,7 +370,7 @@ function parsePersons(text){
                 }
                 window.__weeklyMap=parseWeeklyText(cellText(rows[4]));const persons = parsePersons(text);
                 const person = persons.find(p => p.name === keyword) || persons.find(p => p.name.toLowerCase() === keyword.toLowerCase());
-                if (!person) return;
+                if (!person) { var _wk = weeklyInfo(keyword); if (_wk) showInfoCard(keyword, '', '', '', '', '', _wk, []); return; }
                 let freeTime = '';
                 if (person.time) {
                     freeTime = person.time === '滿' ? '滿' : person.time.split('.').filter(Boolean).map(t => t.trim() + '點').join('、');
