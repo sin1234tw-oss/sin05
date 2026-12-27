@@ -8,7 +8,7 @@
     <style>
         /* 基礎全域：與 A 相同的專業黑金背景 */
         body {
-            background: radial-gradient(circle at 50% -10%, #211a10 0%, #0b0b0b 48%, #050505 100%);
+            background:#000;
             color: #ece5d3;
             font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
             margin: 0;
@@ -217,7 +217,7 @@ textarea,select{font-size:16px!important}
 #popBtns button{flex:1;margin:0;padding:11px;font-size:15px;border:none;border-radius:999px;background:linear-gradient(100deg,#9a7b3f,#e9d8a6 45%,#c9a45c 70%,#8a6d35);color:#1c1505;font-weight:700;letter-spacing:2px;width:auto}
 #popCancel{background:transparent!important;color:#d8c08a!important;border:1px solid #4a3f28!important}
 body.blocked{overflow:hidden}body.blocked .container{visibility:hidden}
-#bGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#211a10 0%,#0b0b0b 48%,#050505 100%);display:flex;align-items:flex-start;justify-content:center;padding:20px 22px;box-sizing:border-box;font-family:"PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif}
+#bGate{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:flex-start;justify-content:center;padding:20px 22px;box-sizing:border-box;font-family:"PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif}
 #bGate .box{width:100%;max-width:320px;margin-top:18dvh;text-align:center}
 #bGate .en{color:#a68d55;font-size:.62rem;letter-spacing:5px;text-indent:5px;margin-bottom:14px}
 #bGate h2{margin:0 0 8px;font-size:1.35rem;letter-spacing:8px;text-indent:8px;color:#e9d8a6;font-weight:700}
@@ -231,7 +231,7 @@ body.blocked{overflow:hidden}body.blocked .container{visibility:hidden}
 </head>
 <body class="blocked"><div id="bGate"><a id="bGateBack" href="https://sin1234tw-oss.github.io/sin01/">‹ 回主選單</a><div class="box"><div class="en">PHOTO SEARCH</div><h2>回客限定</h2><div class="sub">照片搜尋</div><input id="bGateInput" type="text" autocomplete="off" data-nopop="1" placeholder="請輸入回客編號"><button class="go" id="bGateBtn" type="button">進入</button><div id="bGateMsg"></div><div class="hint">回客請跟幹部拿編號<br>重新整理後需再輸入一次</div></div></div>
     <div class="container">
-        <div style="text-align:center;margin-top:28px"><img src="https://sin1234tw-oss.github.io/sin01/icon-512.png" alt="XL LOGO" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:1px solid rgba(230,198,92,.7);box-shadow:0 0 26px rgba(230,198,92,.45),0 0 54px rgba(230,198,92,.22);"></div>
+        <div style="text-align:center;margin-top:28px"><style>@keyframes xlspin{to{transform:rotate(360deg)}}.xlwrap{position:relative;width:92px;height:92px;margin:0 auto}.xlwrap::before{content:"";position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,rgba(212,175,55,.08) 68%,rgba(212,175,55,.35) 80%,rgba(255,240,190,1) 92%,#fff 96%,transparent 100%);animation:xlspin 3.2s linear infinite;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 10px rgba(255,225,150,1))}.xlwrap img{width:92px;height:92px;border-radius:50%;object-fit:cover;display:block}</style><div class="xlwrap"><img src="icon-xl-final.png" alt="XL LOGO"></div></div>
         <h1>享樂照片搜尋<svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21"></line></svg></h1>
         <div class="brand-subtitle">PHOTO SEARCH</div>
         <div style="text-align:center;margin:10px 0 4px"><a href="https://sin1234tw-oss.github.io/sin01/" style="display:inline-block;padding:7px 22px;background:linear-gradient(160deg,rgba(201,162,39,.22),rgba(201,162,39,.08));border:1px solid rgba(230,198,92,.5);border-radius:999px;color:#ead9ab;font-size:.78rem;letter-spacing:2px;text-decoration:none;">回主選單</a><br><a href="https://line.me/ti/p/bYEPM3Bkqw" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;padding:7px 22px;background:linear-gradient(160deg,rgba(201,162,39,.22),rgba(201,162,39,.08));border:1px solid rgba(230,198,92,.5);border-radius:999px;color:#ead9ab;font-size:.78rem;letter-spacing:2px;text-decoration:none;">加 LINE 預約</a></div>
@@ -276,7 +276,7 @@ body.blocked{overflow:hidden}body.blocked .container{visibility:hidden}
             <button onclick="document.getElementById('disclaimerBox').style.display='none'" style="width:100%;padding:12px;margin-top:18px;background:transparent;border:1px solid rgba(201,162,39,.45);border-radius:8px;color:#c9a227;font-size:.85rem;font-weight:600;letter-spacing:3px;cursor:pointer;">我知道了</button>
         </div>
     </div>
-    <div class="brand-footer"><img src="https://sin1234tw-oss.github.io/sin01/icon-512.png" alt="" style="width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:8px;opacity:.85;">SIN 製作</div>
+    <div class="brand-footer"><img src="icon-xl-final.png" alt="" style="width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:8px;opacity:.85;">SIN 製作</div>
     </div>
 
     <script>
@@ -615,7 +615,7 @@ function openReviewForm(ctx){
       x.textAlign='center';x.fillStyle='rgba(201,162,39,.22)';x.font='bold 64px sans-serif';x.fillText('享 樂',375,H/2+200);
       ov.querySelector('#rfShotImg').src=c.toDataURL('image/png');};
     wm.onerror=function(){ov.querySelector('#rfShotImg').src=c.toDataURL('image/png');};
-    wm.src='https://sin1234tw-oss.github.io/sin01/icon-512.png'; /* 浮水印 */
+    wm.src='icon-xl-final.png'; /* 浮水印 */
     ov.querySelector('#rfDone').style.display='none';
     ov.querySelector('#rfShotBox').style.display='block';
     ov.scrollTop=0;
