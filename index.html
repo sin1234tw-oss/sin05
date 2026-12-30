@@ -666,12 +666,12 @@ function openReviewForm(ctx){
 </script>
 <script>(function(){
  var GATE_URL='https://script.google.com/macros/s/AKfycbwz-spaRpMv6mKIdwHcMB2Th8FjeDyge1e32ByygSH1ZHXdlMZzYdddA5axtjWi_t-A/exec';
- function gateSaved(){try{localStorage.removeItem('sinGateCode');localStorage.removeItem('a2GateCode');}catch(e){}try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='reload'&&!window.__gateReloadCleared){window.__gateReloadCleared=1;sessionStorage.removeItem('sinGateCode');}return sessionStorage.getItem('sinGateCode')||'';}catch(e){return '';}}
- function gateSave(c){try{sessionStorage.setItem('sinGateCode',c);}catch(e){}}
+ function gateSaved(){try{return localStorage.getItem('sinGateCode')||sessionStorage.getItem('sinGateCode')||'';}catch(e){return '';}}
+ function gateSave(c){try{localStorage.setItem('sinGateCode',c);sessionStorage.setItem('sinGateCode',c);}catch(e){}}
  var gate=document.getElementById('bGate'),input=document.getElementById('bGateInput'),msg=document.getElementById('bGateMsg');
  function norm(v){v=String(v||'').trim();return /^[0-9]+$/.test(v)?v.padStart(4,'0'):v;}
  function unlock(code){gateSave(code);document.body.classList.remove('blocked');if(gate&&gate.parentNode)gate.parentNode.removeChild(gate);}
- async function check(code){var res=await fetch(GATE_URL+'?mode=photo&check='+encodeURIComponent(code));var data=await res.json();return !!data.ok;}
+ async function check(code){var res=await fetch(GATE_URL+'?mode=photo&check='+encodeURIComponent(code));var data=await res.json();try{localStorage.setItem('sinGateOwner',data.owner?'1':'0');}catch(e){}return !!data.ok;}
  async function submit(){var code=norm(input.value);if(!code)return;msg.textContent='核對中…';try{if(await check(code)){unlock(code);}else{msg.textContent='輸入錯誤';}}catch(e){msg.textContent='核對失敗，請再試一次';}}
  document.getElementById('bGateBtn').addEventListener('click',submit);
  input.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
